@@ -1,8 +1,10 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api/v1',
-  headers: { 'Content-Type': 'application/json' },
+  baseURL: 'https://futuremart-ipxk.onrender.com/api/v1',
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 // Attach token to every request
@@ -17,15 +19,24 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const original = err.config;
+
     if (err.response?.status === 401 && !original._retry) {
       original._retry = true;
+
       const refreshToken = localStorage.getItem('refreshToken');
+
       if (refreshToken) {
         try {
-          const { data } = await axios.post('/api/v1/auth/refresh-token', { refreshToken });
+          const { data } = await axios.post(
+            'https://futuremart-ipxk.onrender.com/api/v1/auth/refresh-token',
+            { refreshToken }
+          );
+
           localStorage.setItem('accessToken', data.data.accessToken);
           localStorage.setItem('refreshToken', data.data.refreshToken);
+
           original.headers.Authorization = `Bearer ${data.data.accessToken}`;
+
           return api(original);
         } catch {
           localStorage.clear();
@@ -36,6 +47,7 @@ api.interceptors.response.use(
         window.location.href = '/login';
       }
     }
+
     return Promise.reject(err);
   }
 );
